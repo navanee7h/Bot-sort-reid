@@ -1,0 +1,94 @@
+model:
+  # YOLO11s is still lightweight on an RTX 5060, but materially more reliable
+  # than nano for partial people and crowded CCTV scenes.
+  weights: yolo11s.pt
+  device: 0
+  image_size: 960
+  # Keep low-confidence detections available for BoT-SORT recovery. The
+  # tracker uses a much higher threshold before creating a new identity.
+  confidence: 0.12
+  iou_threshold: 0.50
+  half_precision: true
+
+tracker:
+  config: trackers/botsort_reid.yaml
+  quality:
+    min_hits: 1
+    max_missed_frames: 90
+    min_confidence: 0.25
+    min_box_width: 24
+    min_box_height: 72
+    min_aspect_ratio: 0.55
+    max_aspect_ratio: 5.0
+    min_frame_area_ratio: 0.0005
+    duplicate_iou_threshold: 0.40
+    duplicate_containment_threshold: 0.35
+    duplicate_center_distance_ratio: 0.18
+    # Show every BoT-SORT track immediately. Identity assignment can still be
+    # conservative, but the visual bbox should not disappear while waiting.
+    show_all_tracks: true
+    # Display-only memory: if YOLO/BoT-SORT misses a person briefly, keep the
+    # last known box on screen for this many processed frames.
+    display_memory_frames: 10
+
+identity:
+  enabled: true
+  database: data/identity_gallery.sqlite3
+  min_observations: 1
+  # Calibrated from this camera: the same purple-shirt person measured 0.693
+  # between seated and standing views; unrelated people measured <= 0.251.
+  similarity_threshold: 0.62
+  # InsightFace cosine scores are calibrated separately from body ReID.
+  face_similarity_threshold: 0.55
+  face_min_observations: 3
+  face_min_quality: 0.70
+  minimum_margin: 0.06
+  update_interval: 10
+  max_centroid_samples: 100
+  max_prototypes_per_person: 20
+  # Keep InsightFace as metadata only for now. It stores face embeddings and
+  # gender votes, but body ReID still decides person_id.
+  use_face_for_identity: false
+  # Before creating a brand-new Pxxxxx, strongly reuse an existing person if
+  # the body embedding is very close. This reduces late split IDs like
+  # P000001 -> P000033 without lowering the normal match threshold too much.
+  auto_merge_threshold: 0.84
+  # If BoT-SORT swaps a temporary track to another person, stop trusting the
+  # old track_id -> person_id mapping after repeated embedding disagreement.
+  revalidate: false
+  body_revalidate_threshold: 0.35
+  face_revalidate_threshold: 0.48
+  max_mismatches: 8
+
+body_reid:
+  # Stronger body/clothing ReID than the tiny BoT-SORT ONNX embedding. If
+  # torchreid is not installed yet, set enabled: false or install it from the
+  # README command.
+  enabled: false
+  model_name: osnet_ain_x1_0
+  device: auto
+  image_height: 256
+  image_width: 128
+  run_interval: 10
+
+face_reid:
+  # Metadata only: stores face embeddings and gender/age votes when a clear
+  # owner face is visible. It does not override body-ReID identity by default.
+  enabled: true
+  model_pack: buffalo_s
+  device: auto
+  detection_size: 320
+  min_face_size: 44
+  min_detection_score: 0.65
+  run_interval: 10
+
+video:
+  # More temporal samples reduce ID churn during crossings.
+  target_fps: 10.0
+  display: true
+  output_dir: outputs
+  codec: mp4v
+  reconnect_delay_seconds: 2.0
+
+logging:
+  csv: true

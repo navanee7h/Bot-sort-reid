@@ -1,0 +1,5 @@
+outputs/
+*.pt
+*.onnx
+__pycache__/
+data/

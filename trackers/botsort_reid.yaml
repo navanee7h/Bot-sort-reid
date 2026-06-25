@@ -1,0 +1,19 @@
+# Ultralytics BoT-SORT settings tuned as a conservative CCTV starting point.
+tracker_type: botsort
+track_high_thresh: 0.35
+track_low_thresh: 0.05
+new_track_thresh: 0.35
+track_buffer: 90
+match_thresh: 0.75
+fuse_score: true
+
+# A fixed CCTV camera does not need camera-motion compensation. For a moving
+# camera, try sparseOptFlow.
+gmc_method: none
+
+# Dedicated compact appearance encoder. This is more discriminative than
+# model:auto detector features and is downloaded automatically on first use.
+with_reid: true
+model: yolo26n-reid.onnx
+proximity_thresh: 0.20
+appearance_thresh: 0.55

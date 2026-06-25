@@ -1,0 +1,7 @@
+# Install the CUDA-enabled torch/torchvision wheels first; see README.md.
+ultralytics==8.4.75
+numpy<2
+opencv-python<4.12
+PyYAML>=6.0
+onnx>=1.17,<2
+onnxruntime-gpu>=1.20,<2

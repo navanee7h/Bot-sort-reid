@@ -1,0 +1,11 @@
+# Optional stronger identity modules.
+#
+# Install after the base requirements and CUDA-enabled PyTorch.
+insightface>=0.7.3
+onnxruntime-gpu>=1.20,<2
+
+# Torchreid provides OSNet / OSNet-AIN models, but its setup imports numpy
+# during build on Windows. Install it separately with:
+#
+# python -m pip install numpy setuptools wheel Cython
+# python -m pip install --no-build-isolation git+https://github.com/KaiyangZhou/deep-person-reid.git
